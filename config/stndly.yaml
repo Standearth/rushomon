@@ -1,0 +1,51 @@
+# stnd.ly, deployed by .github/workflows/deploy-instances.yml through scripts/setup.sh.
+# It sets no secrets: setup.sh reads GOOGLE_CLIENT_SECRET, JWT_SECRET and MAILGUN_API_KEY
+# from the environment, which the workflow fills from the production-stndly environment.
+# The workflow replaces each "${VAR}" below with the production-stndly secret of that name.
+
+cloudflare:
+  # setup.sh replaces CLOUDFLARE_ACCOUNT_ID with this value, so it must be set here.
+  account_id: "9d48aacae99e4182fb94a1981d200f02"
+
+domains:
+  strategy: "multi"
+  main: "stnd.ly"
+  api: "api.stnd.ly"
+  redirect: "stnd.ly"
+
+oauth:
+  github:
+    enabled: false
+  google:
+    enabled: true
+    client_id: "355978143851-5hqppmjdlebonvhqsac37v354ecfjlam.apps.googleusercontent.com"
+
+# Email invitations and the monthly stats emails.
+mailgun:
+  enabled: true
+  domain: "${MAILGUN_DOMAIN}"
+  base_url: "${MAILGUN_BASE_URL}"
+  from: "${MAILGUN_FROM}"
+
+deployment:
+  # setup.sh finds the KV namespace by the title URL_MAPPINGS_<environment_name>.
+  # The workflow's resource check stops the deploy if that namespace isn't the one in
+  # KV_NAMESPACE_ID.
+  environment_name: "STNDLY"
+  # setup.sh also finds the D1 database by this name, checked against D1_DATABASE_ID.
+  worker_name: "rushomon-stndly"
+  domain_type: "custom"
+  # The custom domains are attached in the Cloudflare dashboard. A route list here would
+  # replace that set on every deploy, and setup.sh's "multi" list repeats stnd.ly.
+  skip_routes: true
+  # No workers.dev URL or preview URLs. These are the defaults for domain_type custom.
+  workers_dev: false
+  preview_urls: false
+  save_config: false
+
+advanced:
+  enable_kv_rate_limiting: false
+  # setup.sh ignores this bucket. The workflow's backup step uploads to it.
+  r2_backup_bucket: "${R2_BACKUP_BUCKET_NAME}"
+  r2_assets_bucket_name: "${R2_ASSETS_BUCKET_NAME}"
+  collision_threshold: "5"
